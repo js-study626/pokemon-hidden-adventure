@@ -131,17 +131,18 @@ function setMode(mode) {
 
 function renderHome() {
   const badgeCount = Object.keys(saveData.badges).length;
-  const dexCount = Object.keys(saveData.pokedex).length;
-  const totalDex = Object.keys(POKEDEX).length;
+  const allEntries = { ...POKEDEX, ...ITEMDEX };
+  const dexCount = Object.keys(saveData.pokedex).filter((k) => allEntries[k]).length;
+  const totalDex = Object.keys(allEntries).length;
   const rank = getRank(badgeCount);
 
   document.getElementById("rankOrb").textContent = rank.title.split(" ")[0];
   document.getElementById("rankTitle").textContent = rank.title;
   document.getElementById("rankMeta").textContent =
-    `${rank.desc} · 배지 ${badgeCount}/10 · 도감 ${dexCount}/${totalDex}`;
+    `${rank.desc} · 배지 ${badgeCount}/10 · 도감·가방 ${dexCount}/${totalDex}`;
   document.getElementById("dexBtnCount").textContent = `${dexCount}/${totalDex}`;
   document.getElementById("footerStats").textContent =
-    `총 발견한 포켓몬: ${saveData.totalFound || 0}마리 · 획득 배지: ${badgeCount} / 10`;
+    `총 발견: ${saveData.totalFound || 0}개 · 획득 배지: ${badgeCount} / 10`;
 
   // 10 Gym Badge Case
   const badgeRow = document.getElementById("badgeRow");
@@ -164,6 +165,8 @@ function renderHome() {
     const starStr = stars > 0 ? "⭐".repeat(stars) + "☆".repeat(3 - stars) : "☆☆☆";
     const isNext = idx === nextUnclearIdx;
     const timeLabel = playMode === "challenge" ? `⏳ ${fmtTime(st.challengeTime)}` : "⏱️ 시간무제한";
+    const previewTargets = st.targets.slice(0, 7);
+    const extraCnt = Math.max(0, st.targets.length - previewTargets.length);
 
     return `
       <button class="stage-card ${cleared ? "cleared" : ""} ${isNext ? "next-up" : ""}" onclick="startStage(${idx})">
@@ -177,12 +180,17 @@ function renderHome() {
             <h3 class="stage-title font-display">${st.title}</h3>
             <span class="stage-stars">${starStr}</span>
           </div>
+          <span class="stage-diff ${st.difficulty >= 4 ? "hard" : ""}">${st.diffLabel}</span>
           <p class="stage-sub">${st.subtitle}</p>
           <div class="stage-mini-icons">
-            ${st.targets.map((t) => `<img class="mini-ico" src="${POKEDEX[t.id].icon}" alt="${POKEDEX[t.id].name}" title="${POKEDEX[t.id].name}" />`).join("")}
+            ${previewTargets.map((t) => {
+              const e = getEntry(t.id);
+              return `<img class="mini-ico" src="${e.icon}" alt="${e.name}" title="${e.name}" />`;
+            }).join("")}
+            ${extraCnt > 0 ? `<span style="font-size:11px;font-weight:800;color:#94a3b8;">+${extraCnt}</span>` : ""}
           </div>
           <div class="stage-foot">
-            <span>🎯 ${st.targets.length}마리 · ${timeLabel}</span>
+            <span>🎯 ${st.targets.length}개 · ${timeLabel}</span>
             <span>${isNext ? "도전하기 ➔" : "플레이 ➔"}</span>
           </div>
         </div>
@@ -222,10 +230,10 @@ function startStage(idx) {
   document.getElementById("stageBg").src = st.image;
   updateHud();
 
-  // Build invisible exact hitboxes over drawn Pokemon in scene
+  // Build invisible exact hitboxes over drawn Pokemon & Anime Items in scene
   hitLayer.innerHTML = "";
   st.targets.forEach((t) => {
-    const poke = POKEDEX[t.id];
+    const entry = getEntry(t.id);
     const btn = document.createElement("button");
     btn.className = "hit-zone";
     btn.dataset.pid = t.id;
@@ -233,7 +241,7 @@ function startStage(idx) {
     btn.style.top = t.y + "%";
     btn.style.width = t.w + "%";
     btn.style.height = t.h + "%";
-    btn.innerHTML = `<div class="found-circle"></div><div class="found-label">✓ ${poke.name}</div>`;
+    btn.innerHTML = `<div class="found-circle"></div><div class="found-label">✓ ${entry.name}</div>`;
     btn.addEventListener("pointerup", (e) => {
       const wasDrag = moved;
       dragging = false;
@@ -245,22 +253,26 @@ function startStage(idx) {
     hitLayer.appendChild(btn);
   });
 
-  // Build bottom Pokemon checklist
+  // Build bottom Pokemon + Item checklist
   const tray = document.getElementById("trayInner");
   tray.innerHTML = "";
   st.targets.forEach((t) => {
-    const poke = POKEDEX[t.id];
+    const entry = getEntry(t.id);
+    const isItem = entry.kind === "item";
     const card = document.createElement("button");
     card.className = "poke-card";
     card.id = "card_" + t.id;
     card.innerHTML = `
-      <img src="${poke.icon}" alt="${poke.name}" />
-      <span class="pname">${poke.name}</span>
+      <img src="${entry.icon}" alt="${entry.name}" />
+      <div class="pmeta">
+        <span class="pname">${entry.name}</span>
+        <span class="pkind ${isItem ? "is-item" : ""}">${isItem ? "🎒 아이템" : "🐾 포켓몬"}</span>
+      </div>
       <div class="stamp">✓</div>`;
     card.onclick = () => {
       if (foundIds.has(t.id)) return;
       SFX.click();
-      showToast(`💡 ${poke.name}: ${t.clue}`);
+      showToast(`💡 ${entry.name}: ${t.clue}`);
     };
     tray.appendChild(card);
   });
@@ -276,7 +288,8 @@ function startStage(idx) {
   });
 
   startTimer();
-  showToast(`🎯 ${st.title}! 숨어 있는 포켓몬 ${st.targets.length}마리를 모두 찾아보세요!`);
+  const zoomTip = st.difficulty >= 4 ? " (🔍 돋보기로 확대해서 찾아보세요!)" : "";
+  showToast(`🎯 ${st.title} [${st.diffLabel}]! 숨은 포켓몬과 아이템 ${st.targets.length}개를 모두 찾아요!${zoomTip}`);
 }
 
 function updateHud() {
@@ -355,8 +368,8 @@ function onFindPokemon(target, btnEl) {
   persistSave();
 
   SFX.find(combo);
-  const poke = POKEDEX[target.id];
-  spawnBurst(target.x, target.y, poke.name, earnedPts, combo);
+  const entry = getEntry(target.id);
+  spawnBurst(target.x, target.y, entry.name, earnedPts, combo);
   updateHud();
 
   const st = STAGES[currentIdx];
@@ -385,6 +398,9 @@ function onMissTap(clientX, clientY) {
   setTimeout(() => ring.remove(), 520);
 
   if (playMode === "challenge") {
+    stageFrame.classList.remove("shake");
+    void stageFrame.offsetWidth;
+    stageFrame.classList.add("shake");
     timeLeft = Math.max(0, timeLeft - 5);
     const pen = document.createElement("div");
     pen.className = "penalty-float";
@@ -455,15 +471,16 @@ function useHintRadar() {
   SFX.radar();
   updateHud();
 
-  // Gentle random offset so the target is somewhere inside the wide shimmering zone!
+  // Gentle random offset scales wider on higher difficulty stages!
   const angle = Math.random() * Math.PI * 2;
-  const dist = 3.5 + Math.random() * 3.2;
+  const dist = (3.5 + st.difficulty * 0.5) + Math.random() * 3.5;
   const rx = Math.max(12, Math.min(88, target.x + Math.cos(angle) * dist));
   const ry = Math.max(14, Math.min(86, target.y + Math.sin(angle) * dist * 1.4));
 
   const radar = document.createElement("div");
   radar.className = "hint-radar";
   radar.dataset.pid = target.id;
+  radar.style.width = (st.radarSize || 26) + "%";
   radar.style.left = rx + "%";
   radar.style.top = ry + "%";
 
@@ -493,7 +510,7 @@ function useHintRadar() {
     panY = fh / 2 - (fh * ry / 100) * zoom;
     applyTransform(true);
   }
-  showToast(`✨ 저기 반짝거리는 근방에 '${POKEDEX[target.id].name}'이(가) 숨어 있어요!`);
+  showToast(`✨ 저기 반짝거리는 근방에 '${getEntry(target.id).name}'이(가) 숨어 있어요!`);
 }
 
 function clearRadar() {
@@ -538,7 +555,7 @@ function showVictoryModal() {
     allCleared && st.num === 10 ? "축하해요! 포켓몬 마스터 등극!" : `${st.badgeName} 획득!`;
   document.getElementById("modalStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
   document.getElementById("modalSub").textContent =
-    `"${st.title}"의 포켓몬 ${st.targets.length}마리를 모두 찾았어요! (현재 배지 ${totalBadges}/10)`;
+    `"${st.title}"의 포켓몬·아이템 ${st.targets.length}개를 모두 찾았어요! (현재 배지 ${totalBadges}/10)`;
 
   document.getElementById("statTime").textContent = fmtTime(elapsedSec);
   document.getElementById("statScore").textContent = `${score.toLocaleString()}점`;
@@ -592,26 +609,45 @@ function goHome() {
   renderHome();
 }
 
-function openPokedex() {
+let currentDexTab = "poke";
+function openPokedex(tab = "poke") {
   SFX.click();
-  const grid = document.getElementById("dexGrid");
-  const all = Object.entries(POKEDEX);
-  const caughtCount = all.filter(([id]) => saveData.pokedex[id]).length;
-  document.getElementById("dexProgress").textContent = `${caughtCount} / ${all.length} 발견`;
+  currentDexTab = tab;
+  renderDexGrid();
+  document.getElementById("dexModal").classList.add("open");
+}
 
-  grid.innerHTML = all.map(([id, p]) => {
+function switchDexTab(tab) {
+  SFX.click();
+  currentDexTab = tab;
+  renderDexGrid();
+}
+
+function renderDexGrid() {
+  document.getElementById("tabPoke").classList.toggle("active", currentDexTab === "poke");
+  document.getElementById("tabItem").classList.toggle("active", currentDexTab === "item");
+
+  const grid = document.getElementById("dexGrid");
+  const source = currentDexTab === "poke" ? POKEDEX : ITEMDEX;
+  const entries = Object.entries(source);
+  const allEntries = { ...POKEDEX, ...ITEMDEX };
+  const totalCaught = Object.keys(allEntries).filter((id) => saveData.pokedex[id]).length;
+  const tabCaught = entries.filter(([id]) => saveData.pokedex[id]).length;
+
+  document.getElementById("dexProgress").textContent =
+    `전체 ${totalCaught} / ${Object.keys(allEntries).length} 발견 · 현재 탭 ${tabCaught} / ${entries.length}`;
+
+  grid.innerHTML = entries.map(([id, p]) => {
     const count = saveData.pokedex[id] || 0;
     const caught = count > 0;
     return `
       <div class="dex-item ${caught ? "caught" : ""}">
         <img src="${p.icon}" alt="${caught ? p.name : "???"}" />
-        <div class="dex-no">No.${p.no}</div>
+        <div class="dex-no">${p.no}</div>
         <div class="dex-name">${caught ? p.name : "???"}</div>
         <div class="dex-type">${caught ? `${p.type} · ${count}회 발견` : "미발견"}</div>
       </div>`;
   }).join("");
-
-  document.getElementById("dexModal").classList.add("open");
 }
 
 function closePokedex() {
@@ -645,7 +681,7 @@ function applyTransform(smooth = false) {
 
 function adjustZoom(delta, fxC = null, fyC = null) {
   const oldZ = zoom;
-  const newZ = Math.max(1, Math.min(2.4, +(zoom + delta).toFixed(2)));
+  const newZ = Math.max(1, Math.min(3.2, +(zoom + delta).toFixed(2)));
   if (newZ === oldZ) return;
   const r = stageFrame.getBoundingClientRect();
   const fx = fxC !== null ? fxC - r.left : r.width / 2;

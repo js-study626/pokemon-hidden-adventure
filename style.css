@@ -405,9 +405,29 @@ html, body {
   color: var(--muted);
 }
 
+.stage-diff {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde047;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  width: fit-content;
+}
+
+.stage-diff.hard {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.42);
+}
+
 .stage-mini-icons {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
   margin-top: 2px;
 }
@@ -870,11 +890,67 @@ html, body {
   display: block;
 }
 
+.poke-card .pmeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
 .poke-card .pname {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 900;
   color: #0f172a;
   white-space: nowrap;
+}
+
+.poke-card .pkind {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  margin-top: 2px;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.poke-card .pkind.is-item {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.dex-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 0 2px;
+}
+
+.dex-tab {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(30, 41, 59, 0.78);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dex-tab.active {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  border-color: #fde047;
+  color: #0f172a;
+}
+
+.stage-frame.shake {
+  animation: missShake 0.28s ease;
+}
+
+@keyframes missShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
 }
 
 .poke-card.found {

@@ -18,11 +18,11 @@
   <section id="homeScreen" class="screen">
     <div class="home-wrap">
       <header class="hero">
-        <div class="hero-tag">⚡ 이안의 포켓몬 게임센터 · 10단계 에디션 v1.0</div>
+        <div class="hero-tag">⚡ 이안의 포켓몬 게임센터 · v2.0 빡빡한 난이도 &amp; 애니 아이템!</div>
         <h1 class="hero-title font-display">포켓몬 숨은그림찾기 대모험</h1>
         <p class="hero-sub">
-          애니메이션 일러스트 속에 숨어 있는 <strong>24종의 포켓몬</strong>을 모두 찾아내고,
-          10개의 <strong>체육관 배지</strong>와 <strong>포켓몬 도감</strong>을 완성해 보세요!
+          레벨이 올라갈수록 더욱 빽빡해지는 애니메이션 그림 속에서 <strong>24종 포켓몬</strong>과
+          <strong>12종 포켓몬 아이템</strong>(도감·지우 모자·마스터볼 등)을 모두 찾아 <strong>10개 체육관 배지</strong>를 모아 보세요!
         </p>
       </header>
 
@@ -46,8 +46,8 @@
         </div>
 
         <div class="action-pills">
-          <button class="dex-btn" onclick="openPokedex()">
-            📖 포켓몬 도감 (<span id="dexBtnCount">0/24</span>)
+          <button class="dex-btn" onclick="openPokedex('poke')">
+            📖 도감·가방 (<span id="dexBtnCount">0/36</span>)
           </button>
           <a id="hubReturnLink" href="https://ian-game-center.vercel.app" class="hub-btn">
             🕹️ 게임센터
@@ -144,15 +144,19 @@
     </div>
   </div>
 
-  <!-- ==================== 4. POKEDEX MODAL ==================== -->
+  <!-- ==================== 4. POKEDEX & ITEM BAG MODAL ==================== -->
   <div id="dexModal" class="modal-bg" onclick="if(event.target===this) closePokedex()">
     <div class="modal-card dex-modal-card">
       <div class="dex-header">
         <div>
-          <h2 class="modal-title font-display" style="margin:0;font-size:22px;">📖 나의 포켓몬 도감</h2>
-          <span id="dexProgress" style="font-size:12.5px;color:#94a3b8;">0 / 24 발견</span>
+          <h2 class="modal-title font-display" style="margin:0;font-size:22px;">📖 포켓몬 도감 &amp; 🎒 아이템 가방</h2>
+          <span id="dexProgress" style="font-size:12.5px;color:#94a3b8;">0 / 36 발견</span>
         </div>
         <button class="hud-btn" onclick="closePokedex()">✕ 닫기</button>
+      </div>
+      <div class="dex-tabs">
+        <button id="tabPoke" class="dex-tab active" onclick="switchDexTab('poke')">🐾 포켓몬 도감 (24종)</button>
+        <button id="tabItem" class="dex-tab" onclick="switchDexTab('item')">🎒 애니메이션 아이템 (12종)</button>
       </div>
       <div id="dexGrid" class="dex-grid"></div>
     </div>
