@@ -77,7 +77,7 @@ function persistSave() {
 }
 
 function resetAllProgress() {
-  if (!confirm("획득한 10개 배지와 포켓몬 도감 기록을 초기화할까요?")) return;
+  if (!confirm("획득한 30개 배지와 포켓몬 도감·가방 기록을 초기화할까요?")) return;
   saveData = { badges: {}, stars: {}, bestScore: {}, pokedex: {}, totalFound: 0 };
   persistSave();
   renderHome();
@@ -85,6 +85,7 @@ function resetAllProgress() {
 
 /* ---------- Game State ---------- */
 let playMode = "rookie"; // "rookie" | "challenge"
+let activeChapter = 1;   // 1, 2, 3, or 0 (all 30)
 let currentIdx = 0;
 let foundIds = new Set();
 let hintsLeft = Infinity;
@@ -129,8 +130,15 @@ function setMode(mode) {
   renderHome();
 }
 
+function selectChapter(ch) {
+  SFX.click();
+  activeChapter = ch;
+  renderHome();
+}
+
 function renderHome() {
   const badgeCount = Object.keys(saveData.badges).length;
+  const totalStages = STAGES.length;
   const allEntries = { ...POKEDEX, ...ITEMDEX };
   const dexCount = Object.keys(saveData.pokedex).filter((k) => allEntries[k]).length;
   const totalDex = Object.keys(allEntries).length;
@@ -139,27 +147,38 @@ function renderHome() {
   document.getElementById("rankOrb").textContent = rank.title.split(" ")[0];
   document.getElementById("rankTitle").textContent = rank.title;
   document.getElementById("rankMeta").textContent =
-    `${rank.desc} · 배지 ${badgeCount}/10 · 도감·가방 ${dexCount}/${totalDex}`;
+    `${rank.desc} · 배지 ${badgeCount}/${totalStages} · 도감·가방 ${dexCount}/${totalDex}`;
   document.getElementById("dexBtnCount").textContent = `${dexCount}/${totalDex}`;
+  const bLbl = document.getElementById("badgeCountLabel");
+  if (bLbl) bLbl.textContent = `${badgeCount} / ${totalStages}`;
   document.getElementById("footerStats").textContent =
-    `총 발견: ${saveData.totalFound || 0}개 · 획득 배지: ${badgeCount} / 10`;
+    `총 발견: ${saveData.totalFound || 0}개 · 획득 배지: ${badgeCount} / ${totalStages}`;
 
-  // 10 Gym Badge Case
+  // Sync active chapter tab
+  document.querySelectorAll(".ch-tab").forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.ch) === activeChapter);
+  });
+
+  // 30 Gym Badge Case
   const badgeRow = document.getElementById("badgeRow");
   badgeRow.innerHTML = STAGES.map((st, idx) => {
     const earned = !!saveData.badges[st.id];
     return `
       <button class="badge-slot ${earned ? "earned" : ""}" style="--badge-col:${st.badgeColor}"
-        title="STAGE ${st.num}: ${st.badgeName} (${earned ? "획득!" : "미획득"})"
+        title="STAGE ${st.num} (${st.title}): ${st.badgeName} ${earned ? "✓ 획득!" : "(미획득)"}"
         onclick="startStage(${idx})">${st.badgeEmoji}</button>`;
   }).join("");
 
   // Find first uncleared stage for "NEXT" highlight
   const nextUnclearIdx = STAGES.findIndex((st) => !saveData.badges[st.id]);
 
-  // 10 Stage Cards
+  // Filter stages by activeChapter
+  const visibleStages = STAGES
+    .map((st, idx) => ({ st, idx }))
+    .filter(({ st }) => activeChapter === 0 || st.chapter === activeChapter);
+
   const grid = document.getElementById("stageGrid");
-  grid.innerHTML = STAGES.map((st, idx) => {
+  grid.innerHTML = visibleStages.map(({ st, idx }) => {
     const cleared = !!saveData.badges[st.id];
     const stars = saveData.stars[st.id] || 0;
     const starStr = stars > 0 ? "⭐".repeat(stars) + "☆".repeat(3 - stars) : "☆☆☆";
@@ -550,12 +569,12 @@ function showVictoryModal() {
   const totalBadges = Object.keys(saveData.badges).length;
   const allCleared = totalBadges === STAGES.length;
 
-  document.getElementById("modalOrb").textContent = allCleared && st.num === 10 ? "👑" : st.badgeEmoji;
+  document.getElementById("modalOrb").textContent = allCleared && st.num === STAGES.length ? "👑" : st.badgeEmoji;
   document.getElementById("modalTitle").textContent =
-    allCleared && st.num === 10 ? "축하해요! 포켓몬 마스터 등극!" : `${st.badgeName} 획득!`;
+    allCleared && st.num === STAGES.length ? "축하해요! 그랜드 마스터 등극!" : `${st.badgeName} 획득!`;
   document.getElementById("modalStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
   document.getElementById("modalSub").textContent =
-    `"${st.title}"의 포켓몬·아이템 ${st.targets.length}개를 모두 찾았어요! (현재 배지 ${totalBadges}/10)`;
+    `"${st.title}"의 포켓몬·아이템 ${st.targets.length}개를 모두 찾았어요! (현재 배지 ${totalBadges}/${STAGES.length})`;
 
   document.getElementById("statTime").textContent = fmtTime(elapsedSec);
   document.getElementById("statScore").textContent = `${score.toLocaleString()}점`;
@@ -566,7 +585,7 @@ function showVictoryModal() {
   if (currentIdx < STAGES.length - 1) {
     nextBtn.textContent = `다음 스테이지: STAGE ${STAGES[currentIdx + 1].num} ${STAGES[currentIdx + 1].title} ➔`;
   } else {
-    nextBtn.textContent = "🗺️ 10개 배지 도감 확인하러 가기!";
+    nextBtn.textContent = "🗺️ 30개 배지 도감 확인하러 가기!";
   }
 
   document.getElementById("resultModal").classList.add("open");

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>⚡ 포켓몬 숨은그림찾기 대모험 — 10단계 체육관 배지 챌린지</title>
-  <meta name="description" content="애니메이션 그림 속에 숨어 있는 24종의 포켓몬을 찾고 10개의 체육관 배지를 모으는 가족용 웹게임!" />
+  <title>⚡ 포켓몬 숨은그림찾기 대모험 — 30단계 그랜드 마스터 챌린지</title>
+  <meta name="description" content="애니메이션 그림 속에 자연스럽게 숨어 있는 24종 포켓몬과 12종 애니 아이템을 찾아 30개 체육관 배지를 모으는 30단계 웹게임!" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
@@ -18,11 +18,11 @@
   <section id="homeScreen" class="screen">
     <div class="home-wrap">
       <header class="hero">
-        <div class="hero-tag">⚡ 이안의 포켓몬 게임센터 · v2.0 빡빡한 난이도 &amp; 애니 아이템!</div>
+        <div class="hero-tag">⚡ 이안의 포켓몬 게임센터 · v3.0 · 30단계 그랜드 마스터 에디션!</div>
         <h1 class="hero-title font-display">포켓몬 숨은그림찾기 대모험</h1>
         <p class="hero-sub">
-          레벨이 올라갈수록 더욱 빽빡해지는 애니메이션 그림 속에서 <strong>24종 포켓몬</strong>과
-          <strong>12종 포켓몬 아이템</strong>(도감·지우 모자·마스터볼 등)을 모두 찾아 <strong>10개 체육관 배지</strong>를 모아 보세요!
+          그림 속에 자연스럽게 녹아든 <strong>24종 포켓몬</strong>과 <strong>12종 포켓몬 아이템</strong>을 찾아내고,
+          총 <strong>30단계 스테이지</strong>와 <strong>30개 체육관 배지</strong>에 도전해 보세요!
         </p>
       </header>
 
@@ -55,17 +55,25 @@
         </div>
       </div>
 
-      <!-- 10 Gym Badge Case -->
+      <!-- 30 Gym Badge Case -->
       <div class="badge-bar">
-        <div class="badge-bar-title">🏆 나의 체육관 배지 케이스 (10종)</div>
+        <div class="badge-bar-title">🏆 나의 체육관 배지 케이스 (<span id="badgeCountLabel">0 / 30</span>)</div>
         <div id="badgeRow" class="badge-row"></div>
       </div>
 
-      <!-- 10 Stage Cards -->
+      <!-- 3-Chapter World Map Tabs -->
+      <div class="chapter-tabs" id="chapterTabs">
+        <button class="ch-tab active" data-ch="1" onclick="selectChapter(1)">🌿 챕터 1 · 입문 (1~10)</button>
+        <button class="ch-tab" data-ch="2" onclick="selectChapter(2)">🌊 챕터 2 · 계절 (11~20)</button>
+        <button class="ch-tab" data-ch="3" onclick="selectChapter(3)">👑 챕터 3 · 마스터 (21~30)</button>
+        <button class="ch-tab" data-ch="0" onclick="selectChapter(0)">🗺️ 전체 30단계</button>
+      </div>
+
+      <!-- Stage Cards -->
       <div id="stageGrid" class="stage-grid"></div>
 
       <footer class="home-footer">
-        <span id="footerStats">총 발견한 포켓몬: 0마리 · 획득 배지: 0 / 10</span>
+        <span id="footerStats">총 발견: 0개 · 획득 배지: 0 / 30</span>
         <button class="reset-btn" onclick="resetAllProgress()">기록 초기화</button>
       </footer>
     </div>
