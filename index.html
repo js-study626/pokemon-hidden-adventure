@@ -49,6 +49,9 @@
           <button class="dex-btn" onclick="openPokedex()">
             📖 포켓몬 도감 (<span id="dexBtnCount">0/24</span>)
           </button>
+          <a id="hubReturnLink" href="https://ian-game-center.vercel.app" class="hub-btn">
+            🕹️ 게임센터
+          </a>
         </div>
       </div>
 
@@ -72,6 +75,7 @@
   <section id="gameScreen" class="screen hidden">
     <header class="hud">
       <div class="hud-group">
+        <a id="hudHubLink" href="https://ian-game-center.vercel.app" class="hud-btn hub-hud-btn" title="이안의 게임센터로 돌아가기">🕹️ 게임센터</a>
         <button class="hud-btn" onclick="goHome()">⬅️ 스테이지</button>
         <div class="stage-badge-pill">
           <span id="hudBadge">🌿</span>

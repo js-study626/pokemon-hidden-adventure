@@ -815,5 +815,15 @@ function stopConfetti() {
   if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
 }
 
+// Wire ?hub= return link from Ian's Game Center
+(function initHubLinks() {
+  const params = new URLSearchParams(window.location.search);
+  const hubUrl = params.get("hub") || "https://ian-game-center.vercel.app";
+  const homeLink = document.getElementById("hubReturnLink");
+  const hudLink = document.getElementById("hudHubLink");
+  if (homeLink) homeLink.href = hubUrl;
+  if (hudLink) hudLink.href = hubUrl;
+})();
+
 // Boot
 renderHome();
